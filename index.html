@@ -1,0 +1,943 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mercado Zubu - Ofertas Especiais</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f0f8f0;
+            color: #333;
+            line-height: 1.6;
+            padding: 10px;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: white;
+            box-shadow: 0 0 20px rgba(0,0,0,0.1);
+            border-radius: 10px;
+        }
+        
+        header {
+            text-align: center;
+            padding: 25px 0;
+            background: linear-gradient(135deg, #fa0303 0%, #fc0303 100%);
+            color: white;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .header-content {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+            position: relative;
+            z-index: 2;
+        }
+        
+        .logo-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .logo-placeholder {
+            width: 120px;
+            height: 120px;
+            background: rgba(255, 255, 255, 0.2);
+            border: 3px dashed white;
+            border-radius: 50%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+            overflow: hidden;
+        }
+        
+        .logo-placeholder img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            border-radius: 50%;
+            padding: 10px;
+            background: white;
+        }
+        
+        .title-container {
+            flex: 1;
+            min-width: 300px;
+        }
+        
+        h1 {
+            font-size: 3.2rem;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+            margin-bottom: 10px;
+        }
+        
+        .slogan {
+            font-size: 1.3rem;
+            font-style: italic;
+        }
+        
+        .info-bar {
+            background-color: #c6f56e;
+            padding: 12px;
+            text-align: center;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-weight: bold;
+        }
+        
+        .filtros {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .filtro-btn {
+            background: #4CAF50;
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: background 0.3s;
+        }
+        
+        .filtro-btn:hover, .filtro-btn.ativo {
+            background: #2E7D32;
+        }
+        
+        .content {
+            display: grid;
+            grid-template-columns: 3fr 1fr;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        @media (max-width: 1100px) {
+            .content {
+                grid-template-columns: 1fr;
+            }
+            
+            .header-content {
+                flex-direction: column;
+                text-align: center;
+            }
+        }
+        
+        .ofertas {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+            gap: 20px;
+            align-items: start;
+        }
+        
+        .oferta {
+            border: 2px dashed #f80606;
+            border-radius: 10px;
+            padding: 15px;
+            text-align: center;
+            transition: transform 0.3s, box-shadow 0.3s;
+            background: white;
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+        }
+        
+        .oferta:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+        }
+        
+        .produto-img-container {
+            position: relative;
+            width: 100%;
+            height: 160px;
+            margin-bottom: 15px;
+            overflow: hidden;
+            border-radius: 8px;
+            border: 1px solid #ddd;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #f9f9f9;
+        }
+        
+        .produto-img {
+            max-width: 100%;
+            max-height: 100%;
+            width: auto;
+            height: auto;
+            object-fit: contain;
+            display: block;
+        }
+        
+        .produto-nome {
+            font-weight: bold;
+            font-size: 1.1rem;
+            margin-bottom: 8px;
+            color: #2E7D32;
+            flex-grow: 1;
+        }
+        
+        .produto-preco {
+            color: #E53935;
+            font-size: 1.3rem;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+        
+        .produto-preco-antigo {
+            text-decoration: line-through;
+            color: #777;
+            font-size: 0.9rem;
+            margin-bottom: 10px;
+        }
+        
+        .categoria-tag {
+            display: inline-block;
+            background: #E8F5E9;
+            color: #2E7D32;
+            padding: 3px 8px;
+            border-radius: 12px;
+            font-size: 0.8rem;
+            margin-top: 5px;
+        }
+        
+        .destaque {
+            background: linear-gradient(to right, #FFF8E1, #FFECB3);
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            border-left: 5px solid #FFC107;
+        }
+        
+        .calendario-container {
+            background-color: #f9f9f9;
+            padding: 15px;
+            border-radius: 10px;
+            display: flex;
+            flex-direction: column;
+            height: fit-content;
+            position: sticky;
+            top: 20px;
+        }
+        
+        .calendario-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        
+        .calendario-container h2 {
+            text-align: center;
+            color: #020f03;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #000a01;
+        }
+        
+        #calendario-mes {
+            font-size: 1.2rem;
+            text-align: center;
+            margin-bottom: 10px;
+            font-weight: bold;
+            color: #031404;
+        }
+        
+        #calendario-dias {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 5px;
+            text-align: center;
+        }
+        
+        #calendario-dias span {
+            display: block;
+            padding: 8px;
+            border-radius: 50%;
+            font-weight: bold;
+            font-size: 0.9rem;
+        }
+        
+        #calendario-dias span.dia-semana {
+            border-radius: 0;
+            font-size: 0.8rem;
+            padding: 5px;
+            color: #2E7D32;
+            font-weight: bold;
+        }
+        
+        #calendario-dias span.hoje {
+            background-color: #4CAF50;
+            color: white;
+        }
+        
+        #calendario-dias span.oferta {
+            background-color: #f5f3ef;
+            color: #333;
+        }
+        
+        #calendario-dias span.outro-mes {
+            color: #aaa;
+        }
+        
+        .nav-btn {
+            background: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        
+        .eventos {
+            margin-top: 20px;
+            padding: 15px;
+            background: white;
+            border-radius: 8px;
+        }
+        
+        .eventos h3 {
+            color: #000801;
+            margin-bottom: 10px;
+            padding-bottom: 5px;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .evento {
+            padding: 10px;
+            margin-bottom: 10px;
+            border-left: 3px solid #010f01;
+            background: #f9f9f9;
+            border-radius: 0 5px 5px 0;
+        }
+        
+        .evento h4 {
+            color: #000500;
+            margin-bottom: 5px;
+        }
+        
+        .evento p {
+            font-size: 0.9rem;
+            color: #666;
+        }
+        
+        footer {
+            text-align: center;
+            padding: 25px;
+            background: linear-gradient(135deg, #fd3d02 0%, #fa0303 100%);
+            color: white;
+            border-radius: 10px;
+            margin-top: 20px;
+        }
+        
+        .contato {
+            margin-bottom: 15px;
+        }
+        
+        .edit-notice {
+            background-color: #E3F2FD;
+            padding: 20px;
+            border-radius: 8px;
+            margin-top: 20px;
+            border-left: 5px solid #2196F3;
+        }
+        
+        .edit-notice h3 {
+            color: #0D47A1;
+            margin-bottom: 10px;
+        }
+        
+        .instructions {
+            margin-top: 15px;
+            padding: 15px;
+            background: white;
+            border-radius: 5px;
+        }
+        
+        .instructions ol {
+            padding-left: 20px;
+            margin-top: 10px;
+        }
+        
+        .instructions li {
+            margin-bottom: 8px;
+        }
+        
+        @media (max-width: 768px) {
+            .ofertas {
+                grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+            }
+            
+            h1 {
+                font-size: 2.5rem;
+            }
+            
+            .produto-img-container {
+                height: 140px;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .ofertas {
+                grid-template-columns: 1fr 1fr;
+            }
+            
+            .filtros {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .filtro-btn {
+                width: 100%;
+                max-width: 200px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="header-content">
+                <div class="logo-container">
+                    <div class="logo-placeholder" id="logo-display">
+                        <!-- COLE A URL DA SUA LOGO AQUI -->
+                        <img src="tete.gif" alt="Logo do Mercado Zubu">
+                </div>
+                <div class="title-container">
+                    <h1>MERCADO ZUBU</h1>
+                     <h2>Calendário das Ofertas</h1>
+                    <p class="slogan">Tudo que precisa perto de você!</p>
+                </div>
+            </div>
+        </header>
+        
+        <div class="info-bar">
+            <p><i class="fas fa-calendar-alt"></i> Ofertas válidas de 01/09/2025 a 15/09/2025 | <i class="fas fa-credit-card"></i> Aceitamos todos os cartões | <i class="fas fa-car"></i> Estacionamento gratuito</p>
+        </div>
+        
+        
+        
+        
+        <div class="content">
+            <div class="ofertas">
+                <!-- PRODUTO 1 -->
+                <div class="oferta" data-categoria="mercearia">
+                    <div class="produto-img-container">
+                        <img class="produto-img" src="arroz.webp" alt="Arroz">
+                    </div>
+                    <div class="produto-nome">Arroz Tipo 1 - 5kg</div>
+                    <div class="produto-preco">R$ 18,99</div>
+                    <div class="produto-preco-antigo">De: R$ 22,90</div>
+                    <span class="categoria-tag">Mercearia</span>
+                </div>
+                
+                <!-- PRODUTO 2 -->
+                <div class="oferta" data-categoria="mercearia">
+                    <div class="produto-img-container">
+                        <img class="produto-img" src="shopping.webp" alt="Feijão">
+                    </div>
+                    <div class="produto-nome">Feijão Carioca - 1kg</div>
+                    <div class="produto-preco">R$ 7,49</div>
+                    <div class="produto-preco-antigo">De: R$ 8,99</div>
+                    <span class="categoria-tag">Mercearia</span>
+                </div>
+                
+                <!-- PRODUTO 3 -->
+                <div class="oferta" data-categoria="acougue">
+                    <div class="produto-img-container">
+                        <img class="produto-img" src="file.jpg" alt="Frango">
+                    </div>
+                    <div class="produto-nome">File de Frango - kg</div>
+                    <div class="produto-preco">R$ 16,99</div>
+                    <div class="produto-preco-antigo">De: R$ 19,90</div>
+                    <span class="categoria-tag">Açougue</span>
+                </div>
+                
+                <!-- PRODUTO 4 -->
+                <div class="oferta" data-categoria="mercearia">
+                    <div class="produto-img-container">
+                        <img class="produto-img" src="cafe.jpg" alt="Café">
+                    </div>
+                    <div class="produto-nome">Café Tradicional - 500g</div>
+                    <div class="produto-preco">R$ 12,90</div>
+                    <div class="produto-preco-antigo">De: R$ 15,50</div>
+                    <span class="categoria-tag">Mercearia</span>
+                </div>
+                
+                <!-- PRODUTO 5 -->
+                <div class="oferta" data-categoria="mercearia">
+                    <div class="produto-img-container">
+                        <img class="produto-img" src="oleo.webp" alt="Óleo">
+                    </div>
+                    <div class="produto-nome">Óleo de Soja - 900ml</div>
+                    <div class="produto-preco">R$ 4,99</div>
+                    <div class="produto-preco-antigo">De: R$ 6,20</div>
+                    <span class="categoria-tag">Mercearia</span>
+                </div>
+                
+                <!-- PRODUTO 6 -->
+                <div class="oferta" data-categoria="mercearia">
+                    <div class="produto-img-container">
+                        <img class="produto-img" src="leitejpg.jpg" alt="Leite">
+                    </div>
+                    <div class="produto-nome">Leite Integral - 1L</div>
+                    <div class="produto-preco">R$ 3,79</div>
+                    <div class="produto-preco-antigo">De: R$ 4,50</div>
+                    <span class="categoria-tag">Mercearia</span>
+                </div>
+                
+                <!-- PRODUTO 7 -->
+                <div class="oferta" data-categoria="hortifruti">
+                    <div class="produto-img-container">
+                        <img class="produto-img" src="toma.jfif" alt="Tomate">
+                    </div>
+                    <div class="produto-nome">Tomate - kg</div>
+                    <div class="produto-preco">R$ 5,99</div>
+                    <div class="produto-preco-antigo">De: R$ 7,50</div>
+                    <span class="categoria-tag">Hortifruti</span>
+                </div>
+                
+                <!-- PRODUTO 8 -->
+                <div class="oferta" data-categoria="hortifruti">
+                    <div class="produto-img-container">
+                        <img class="produto-img" src="batats.jfif" alt="Batata">
+                    </div>
+                    <div class="produto-nome">Batata Inglesa - kg</div>
+                    <div class="produto-preco">R$ 3,99</div>
+                    <div class="produto-preco-antigo">De: R$ 4,80</div>
+                    <span class="categoria-tag">Hortifruti</span>
+                </div>
+                
+                <!-- PRODUTO 9 -->
+                <div class="oferta" data-categoria="hortifruti">
+                    <div class="produto-img-container">
+                        <img class="produto-img" src="cebola.webp" alt="Cebola">
+                    </div>
+                    <div class="produto-nome">Cebola - kg</div>
+                    <div class="produto-preco">R$ 4,49</div>
+                    <div class="produto-preco-antigo">De: R$ 5,20</div>
+                    <span class="categoria-tag">Hortifruti</span>
+                </div>
+                
+                <!-- PRODUTO 10 -->
+                <div class="oferta" data-categoria="acougue">
+                    <div class="produto-img-container">
+                        <img class="produto-img" src="alcag.webp" alt="Carne Bovina">
+                    </div>
+                    <div class="produto-nome">Carne Bovina Alcatra - kg</div>
+                    <div class="produto-preco">R$ 32,90</div>
+                    <div class="produto-preco-antigo">De: R$ 36,90</div>
+                    <span class="categoria-tag">Açougue</span>
+                </div>
+                
+                <!-- PRODUTO 11 -->
+                <div class="oferta" data-categoria="acougue">
+                    <div class="produto-img-container">
+                        <img class="produto-img" src="lingjfif.jfif" alt="Linguiça">
+                    </div>
+                    <div class="produto-nome">Linguiça Toscana - kg</div>
+                    <div class="produto-preco">R$ 18,90</div>
+                    <div class="produto-preco-antigo">De: R$ 21,50</div>
+                    <span class="categoria-tag">Açougue</span>
+                </div>
+                
+                <!-- PRODUTO 12 -->
+                <div class="oferta" data-categoria="bebidas">
+                    <div class="produto-img-container">
+                        <img class="produto-img" src="coca.jfif" alt="Refrigerante">
+                    </div>
+                    <div class="produto-nome">Refri. 2L Coca-Cola</div>
+                    <div class="produto-preco">R$ 8,99</div>
+                    <div class="produto-preco-antigo">De: R$ 10,50</div>
+                    <span class="categoria-tag">Bebidas</span>
+                </div>
+                
+                <!-- PRODUTO 13 -->
+                <div class="oferta" data-categoria="bebidas">
+                    <div class="produto-img-container">
+                        <img class="produto-img" src="laranja.webp" alt="Suco">
+                    </div>
+                    <div class="produto-nome">Suco de Laranja 1L</div>
+                    <div class="produto-preco">R$ 9,90</div>
+                    <div class="produto-preco-antigo">De: R$ 11,90</div>
+                    <span class="categoria-tag">Bebidas</span>
+                </div>
+                
+                <!-- PRODUTO 14 -->
+                <div class="oferta" data-categoria="limpeza">
+                    <div class="produto-img-container">
+                        <img class="produto-img" src="dete.webp" alt="Detergente">
+                    </div>
+                    <div class="produto-nome">Detergente 500ml</div>
+                    <div class="produto-preco">R$ 2,29</div>
+                    <div class="produto-preco-antigo">De: R$ 2,79</div>
+                    <span class="categoria-tag">Limpeza</span>
+                </div>
+                
+                <!-- PRODUTO 15 -->
+                <div class="oferta" data-categoria="limpeza">
+                    <div class="produto-img-container">
+                        <img class="produto-img" src="sabas.jfif" alt="Sabão em Pó">
+                    </div>
+                    <div class="produto-nome">Sabão em Pó OMO 1kg</div>
+                    <div class="produto-preco">R$ 12,90</div>
+                    <div class="produto-preco-antigo">De: R$ 15,20</div>
+                    <span class="categoria-tag">Limpeza</span>
+                </div>
+                
+                <!-- PRODUTO 16 -->
+                <div class="oferta" data-categoria="mercearia">
+                    <div class="produto-img-container">
+                        <img class="produto-img" src="açucar.webp" alt="Açúcar">
+                    </div>
+                    <div class="produto-nome">Açúcar Refinado 1kg</div>
+                    <div class="produto-preco">R$ 4,29</div>
+                    <div class="produto-preco-antigo">De: R$ 4,99</div>
+                    <span class="categoria-tag">Mercearia</span>
+                </div>
+                
+                <!-- PRODUTO 17 -->
+                <div class="oferta" data-categoria="mercearia">
+                    <div class="produto-img-container">
+                        <img class="produto-img" src="farinhad.jfif" alt="Farinha">
+                    </div>
+                    <div class="produto-nome">Farinha de Trigo 1kg</div>
+                    <div class="produto-preco">R$ 4,79</div>
+                    <div class="produto-preco-antigo">De: R$ 5,40</div>
+                    <span class="categoria-tag">Mercearia</span>
+                </div>
+                
+                <!-- PRODUTO 18 -->
+                <div class="oferta" data-categoria="hortifruti">
+                    <div class="produto-img-container">
+                        <img class="produto-img" src="banna.jfif" alt="Banana">
+                    </div>
+                    <div class="produto-nome">Banana Nanica - kg</div>
+                    <div class="produto-preco">R$ 4,99</div>
+                    <div class="produto-preco-antigo">De: R$ 5,80</div>
+                    <span class="categoria-tag">Hortifruti</span>
+                </div>
+                
+                <!-- PRODUTO 19 -->
+                <div class="oferta" data-categoria="hortifruti">
+                    <div class="produto-img-container">
+                        <img class="produto-img" src="maça.jfif" alt="Maçã">
+                    </div>
+                    <div class="produto-nome">Maçã - kg</div>
+                    <div class="produto-preco">R$ 7,90</div>
+                    <div class="produto-preco-antigo">De: R$ 9,20</div>
+                    <span class="categoria-tag">Hortifruti</span>
+                </div>
+                
+                <!-- PRODUTO 20 -->
+                <div class="oferta" data-categoria="acougue">
+                    <div class="produto-img-container">
+                        <img class="produto-img" src="suina.jfif" alt="Porco">
+                    </div>
+                    <div class="produto-nome">Costela Suína - kg</div>
+                    <div class="produto-preco">R$ 24,90</div>
+                    <div class="produto-preco-antigo">De: R$ 27,90</div>
+                    <span class="categoria-tag">Açougue</span>
+                </div>
+                
+                <!-- PRODUTO 21 -->
+                <div class="oferta" data-categoria="bebidas">
+                    <div class="produto-img-container">
+                        <img class="produto-img" src="agua500.jfif" alt="Água">
+                    </div>
+                    <div class="produto-nome">Água Mineral 500ml</div>
+                    <div class="produto-preco">R$ 1,79</div>
+                    <div class="produto-preco-antigo">De: R$ 2,10</div>
+                    <span class="categoria-tag">Bebidas</span>
+                </div>
+                
+                <!-- PRODUTO 22 -->
+                <div class="oferta" data-categoria="bebidas">
+                    <div class="produto-img-container">
+                        <img class="produto-img" src="petra.jfif" alt="Cerveja">
+                    </div>
+                    <div class="produto-nome">Cerveja Petra Lata 350ml</div>
+                    <div class="produto-preco">R$ 3,49</div>
+                    <div class="produto-preco-antigo">De: R$ 3,99</div>
+                    <span class="categoria-tag">Bebidas</span>
+                </div>
+                
+                <!-- PRODUTO 23 -->
+                <div class="oferta" data-categoria="limpeza">
+                    <div class="produto-img-container">
+                        <img class="produto-img" src="ama.webp" alt="Amaciante">
+                    </div>
+                    <div class="produto-nome">Amaciante 500ml</div>
+                    <div class="produto-preco">R$ 8,90</div>
+                    <div class="produto-preco-antigo">De: R$ 10,40</div>
+                    <span class="categoria-tag">Limpeza</span>
+                </div>
+                
+                <!-- PRODUTO 24 -->
+                <div class="oferta" data-categoria="limpeza">
+                    <div class="produto-img-container">
+                        <img class="produto-img" src="desinjfif.jfif" alt="Desinfetante">
+                    </div>
+                    <div class="produto-nome">Desinfetante 500ml</div>
+                    <div class="produto-preco">R$ 5,49</div>
+                    <div class="produto-preco-antigo">De: R$ 6,20</div>
+                    <span class="categoria-tag">Limpeza</span>
+                </div>
+                
+                <!-- PRODUTO 25 -->
+                <div class="oferta" data-categoria="mercearia">
+                    <div class="produto-img-container">
+                        <img class="produto-img" src="macarad.jfif" alt="Macarrão">
+                    </div>
+                    <div class="produto-nome">Macarrão 500g</div>
+                    <div class="produto-preco">R$ 3,29</div>
+                    <div class="produto-preco-antigo">De: R$ 3,80</div>
+                    <span class="categoria-tag">Mercearia</span>
+                </div>
+                
+                <!-- PRODUTO 26 -->
+                <div class="oferta" data-categoria="mercearia">
+                    <div class="produto-img-container">
+                        <img class="produto-img" src="molhod.jfif" alt="Molho">
+                    </div>
+                    <div class="produto-nome">Molho de Tomate 340g</div>
+                    <div class="produto-preco">R$ 2,69</div>
+                    <div class="produto-preco-antigo">De: R$ 3,10</div>
+                    <span class="categoria-tag">Mercearia</span>
+                </div>
+                
+                <!-- PRODUTO 27 -->
+                <div class="oferta" data-categoria="hortifruti">
+                    <div class="produto-img-container">
+                        <img class="produto-img" src="americana.webp" alt="Alface">
+                    </div>
+                    <div class="produto-nome">Alface Americana</div>
+                    <div class="produto-preco">R$ 3,49</div>
+                    <div class="produto-preco-antigo">De: R$ 3,99</div>
+                    <span class="categoria-tag">Hortifruti</span>
+                </div>
+                
+                <!-- PRODUTO 28 -->
+                <div class="oferta" data-categoria="hortifruti">
+                    <div class="produto-img-container">
+                        <img class="produto-img" src="cenou.jfif" alt="Cenoura">
+                    </div>
+                    <div class="produto-nome">Cenoura - kg</div>
+                    <div class="produto-preco">R$ 3,99</div>
+                    <div class="produto-preco-antigo">De: R$ 4,60</div>
+                    <span class="categoria-tag">Hortifruti</span>
+                </div>
+            </div>
+            
+            <div class="calendario-container">
+                <h2>Calendário de Ofertas</h2>
+                <div class="calendario-header">
+                    <button class="nav-btn" id="prev-month"><i class="fas fa-chevron-left"></i></button>
+                    <div id="calendario-mes">Setembro 2025</div>
+                    <button class="nav-btn" id="next-month"><i class="fas fa-chevron-right"></i></button>
+                </div>
+                <div id="calendario-dias">
+                    <!-- Dias da semana -->
+                    <span class="dia-semana">Dom</span>
+                    <span class="dia-semana">Seg</span>
+                    <span class="dia-semana">Ter</span>
+                    <span class="dia-semana">Qua</span>
+                    <span class="dia-semana">Qui</span>
+                    <span class="dia-semana">Sex</span>
+                    <span class="dia-semana">Sáb</span>
+                    
+                    <!-- Dias do mês -->
+                    <span class="outro-mes">27</span>
+                    <span class="outro-mes">28</span>
+                    <span class="outro-mes">29</span>
+                    <span class="outro-mes">30</span>
+                    <span class="outro-mes">31</span>
+                    <span>1</span>
+                    <span>2</span>
+                    <span>3</span>
+                    <span>4</span>
+                    <span class="oferta">0</span>
+                    <span>6</span>
+                    <span>7</span>
+                    <span>8</span>
+                    <span class="oferta">0</span>
+                    <span>10</span>
+                    <span>11</span>
+                    <span class="oferta">12</span>
+                    <span>13</span>
+                    <span>14</span>
+                    <span>15</span>
+                    <span class="oferta">0</span>
+                    <span>17</span>
+                    <span>18</span>
+                    <span class="hoje">0</span>
+                    <span>20</span>
+                    <span>21</span>
+                    <span class="oferta">0</span>
+                    <span>23</span>
+                    <span>24</span>
+                    <span>25</span>
+                    <span class="oferta">0</span>
+                    <span>27</span>
+                    <span>28</span>
+                    <span>29</span>
+                    <span>30</span>
+                    <span class="outro-mes">1</span>
+                    <span class="outro-mes">2</span>
+                    <span class="outro-mes">3</span>
+                    <span class="outro-mes">4</span>
+                    <span class="outro-mes">5</span>
+                    <span class="outro-mes">6</span>
+                    <span class="outro-mes">7</span>
+                </div>
+                
+                <div class="eventos">
+                    <h3>Eventos e Ofertas</h3>
+                    <div class="evento">
+                        <h4><i class="fas fa-percentage"></i> Sexta-feira de Descontos</h4>
+                        <p>Todas as sextas-feiras, 10% de desconto em toda a loja para idosos.</p>
+                    </div>
+                    <div class="evento">
+                        <h4><i class="fas fa-apple-alt"></i> Hortifruti</h4>
+                        <p>Sábados Feirnha de Desconto.</p>
+                    </div>
+                    <div class="evento">
+                        <h4><i class="fas fa-drumstick-bite"></i> Carne Assada</h4>
+                        <p>Todo domingo - O Frango assado e Costela bovina.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        
+        </div>
+        
+        <footer>
+            <div class="contato">
+                <p><i class="fas fa-map-marker-alt"></i> Av. Pico das Agulhas Negras, 275 - A. de Santana - São Jose dos Campo, SP</p>
+                <p><i class="fas fa-phone"></i> Tel.: 12 3921-0168 | <i class="fab fa-whatsapp"></i> 
+                <p><i class="fas fa-clock"></i> Horário: Seg a Sáb - 7h às 20h | Dom - 7h às 13h</p>
+            </div>
+            <p>Mercado Zubu © 2023 - Todos os direitos reservados</p>
+        </footer>
+    </div>
+
+    <script>
+        // Script para o calendário com navegação entre meses
+        document.addEventListener('DOMContentLoaded', function() {
+            const meses = ["Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho", "Julho", "Agosto", "Setembro", "Outubro", "Novembro", "Dezembro"];
+            const diasSemana = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"];
+            
+            let dataAtual = new Date();
+            
+            // Dias com ofertas especiais (para exemplo)
+            const diasComOfertas = [5, 9, 12, 16, 22, 26]; // Dias do mês com ofertas
+            
+            function renderCalendario() {
+                const mes = dataAtual.getMonth();
+                const ano = dataAtual.getFullYear();
+                
+                // Primeiro dia do mês
+                const primeiroDia = new Date(ano, mes, 1);
+                // Último dia do mês
+                const ultimoDia = new Date(ano, mes + 1, 0);
+                
+                // Dias do mês anterior para preencher o calendário
+                const ultimoDiaMesAnterior = new Date(ano, mes, 0).getDate();
+                const diaSemanaPrimeiro = primeiroDia.getDay();
+                
+                // Atualiza o título do mês
+                document.getElementById('calendario-mes').textContent = meses[mes] + " " + ano;
+                
+                const calendarioDias = document.getElementById('calendario-dias');
+                calendarioDias.innerHTML = '';
+                
+                // Adiciona os dias da semana
+                for (let i = 0; i < 7; i++) {
+                    const diaSemana = document.createElement('span');
+                    diaSemana.className = 'dia-semana';
+                    diaSemana.textContent = diasSemana[i];
+                    calendarioDias.appendChild(diaSemana);
+                }
+                
+                // Dias do mês anterior
+                for (let i = diaSemanaPrimeiro - 1; i >= 0; i--) {
+                    const dia = document.createElement('span');
+                    dia.className = 'outro-mes';
+                    dia.textContent = ultimoDiaMesAnterior - i;
+                    calendarioDias.appendChild(dia);
+                }
+                
+                // Dias do mês atual
+                const hoje = new Date();
+                for (let i = 1; i <= ultimoDia.getDate(); i++) {
+                    const dia = document.createElement('span');
+                    dia.textContent = i;
+                    
+                    // Destaca o dia atual
+                    if (i === hoje.getDate() && mes === hoje.getMonth() && ano === hoje.getFullYear()) {
+                        dia.className = 'hoje';
+                    }
+                    
+                    // Destaca dias com ofertas
+                    if (diasComOfertas.includes(i)) {
+                        dia.className = 'oferta';
+                        dia.title = 'Oferta especial hoje!';
+                    }
+                    
+                    calendarioDias.appendChild(dia);
+                }
+                
+                // Dias do próximo mês
+                const diasRestantes = 42 - (diaSemanaPrimeiro + ultimoDia.getDate());
+                for (let i = 1; i <= diasRestantes; i++) {
+                    const dia = document.createElement('span');
+                    dia.className = 'outro-mes';
+                    dia.textContent = i;
+                    calendarioDias.appendChild(dia);
+                }
+            }
+            
+            // Inicializa o calendário
+            renderCalendario();
+            
+            // Adiciona event listeners para os botões de navegação
+            document.getElementById('prev-month').addEventListener('click', function() {
+                dataAtual.setMonth(dataAtual.getMonth() - 1);
+                renderCalendario();
+            });
+            
+            document.getElementById('next-month').addEventListener('click', function() {
+                dataAtual.setMonth(dataAtual.getMonth() + 1);
+                renderCalendario();
+            });
+        });
+    </script>
+</body>
+</html>
